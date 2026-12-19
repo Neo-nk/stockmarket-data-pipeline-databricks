@@ -55,6 +55,10 @@ print(f"Mode: {mode} | {start_date} to {end_date} | writing to {out_dir}")
 
 # COMMAND ----------
 
+mode = "backfill"
+
+# COMMAND ----------
+
 tickers = [r.ticker for r in spark.table(f"{catalog}.markets.watchlist").filter("active").select("ticker").collect()]
 print(f"{len(tickers)} tickers: {', '.join(tickers)}")
 
@@ -84,3 +88,14 @@ print(f"Done: {sum(written.values())} rows from {len(written)} tickers; {len(fai
 # Fail the task (and the job) only if every ticker failed; partial failures are reported above
 if tickers and not written:
     raise RuntimeError(f"Every ticker failed: {failed}")
+
+# COMMAND ----------
+
+# MAGIC %sql
+# MAGIC SELECT ticker,
+# MAGIC        count(*)  AS trading_days,
+# MAGIC        min(date) AS first_day,
+# MAGIC        max(date) AS last_day
+# MAGIC FROM read_files('/Volumes/trading_dev/markets/landing/prices/', format => 'json')
+# MAGIC GROUP BY ticker
+# MAGIC ORDER BY ticker;
