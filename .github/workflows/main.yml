@@ -1,0 +1,25 @@
+name: Store Tiingo token in Databricks
+
+on:
+  workflow_dispatch:
+
+jobs:
+  put-secret:
+    runs-on: ubuntu-latest
+    env:
+      DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+      DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+    steps:
+      - name: Install the Databricks CLI
+        uses: databricks/setup-cli@main
+
+      - name: Create the secret scope (skipped if it already exists)
+        run: databricks secrets create-scope trading || echo "Scope 'trading' already exists"
+
+      - name: Store the token
+        env:
+          TIINGO_TOKEN: ${{ secrets.TIINGO_TOKEN }}
+        run: databricks secrets put-secret trading tiingo_token --string-value "$TIINGO_TOKEN"
+
+      - name: Check (lists key names only, never values)
+        run: databricks secrets list-secrets trading
