@@ -4,7 +4,7 @@
 -- The overlap between fetches (the 7-day lookback) is kept here on purpose;
 -- silver collapses it.
 --
--- ${landing_path} comes from the pipeline's Configuration settings,
+-- :landing_path comes from the pipeline's Configuration settings in databricks,
 -- e.g. /Volumes/trading_dev/markets/landing/prices/
 
 CREATE OR REFRESH STREAMING TABLE prices_bronze
