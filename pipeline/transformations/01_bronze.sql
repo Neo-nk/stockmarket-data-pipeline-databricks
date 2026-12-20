@@ -15,6 +15,6 @@ SELECT
   _metadata.file_path AS source_file,
   current_timestamp() AS ingested_at
 FROM STREAM read_files(
-  '${landing_path}',
+  :landing_path,
   format => 'json'
 );
